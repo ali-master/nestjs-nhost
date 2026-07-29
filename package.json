@@ -1,0 +1,170 @@
+{
+  "name": "@usex/nestjs-nhost",
+  "version": "0.1.0",
+  "description": "Request-isolated Nhost clients, verified guards and service integrations for NestJS",
+  "author": "Ali Torki",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ali-master/nestjs-nhost.git"
+  },
+  "homepage": "https://github.com/ali-master/nestjs-nhost#readme",
+  "bugs": "https://github.com/ali-master/nestjs-nhost/issues",
+  "keywords": [
+    "nestjs",
+    "nhost",
+    "hasura",
+    "graphql",
+    "auth",
+    "storage"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "files": [
+    "dist",
+    "schematics",
+    "skills",
+    "docs",
+    "assets/logo.svg",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "schematics": "./schematics/collection.json",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./auth": {
+      "types": "./dist/auth.d.ts",
+      "default": "./dist/auth.js"
+    },
+    "./storage": {
+      "types": "./dist/storage.d.ts",
+      "default": "./dist/storage.js"
+    },
+    "./graphql": {
+      "types": "./dist/graphql.d.ts",
+      "default": "./dist/graphql.js"
+    },
+    "./events": {
+      "types": "./dist/events.d.ts",
+      "default": "./dist/events.js"
+    },
+    "./health": {
+      "types": "./dist/health.d.ts",
+      "default": "./dist/health.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
+    "./telemetry": {
+      "types": "./dist/telemetry.d.ts",
+      "default": "./dist/telemetry.js"
+    },
+    "./metrics": {
+      "types": "./dist/metrics.d.ts",
+      "default": "./dist/metrics.js"
+    },
+    "./package.json": "./package.json",
+    "./schematics/collection.json": "./schematics/collection.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepare": "husky",
+    "prepack": "npm run build",
+    "lint": "oxlint lib sample tests scripts schematics",
+    "format": "prettier --write \"lib/**/*.ts\" \"tests/**/*.ts\" \"sample/**/*.ts\" \"scripts/*.mjs\" \"schematics/*.cjs\"",
+    "typecheck": "npm run build && tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "test:local": "NHOST_LOCAL=1 vitest run tests/live.spec.ts",
+    "test:cloud": "NHOST_CLOUD=1 vitest run tests/live.spec.ts",
+    "test:pack": "node scripts/pack.mjs",
+    "test:docs": "node scripts/docs.mjs",
+    "sample": "npm run build && tsc -p sample && node sample/dist/main.js",
+    "release:check": "npm pack --dry-run"
+  },
+  "lint-staged": {
+    "*.{ts,mjs,cjs}": "prettier --write"
+  },
+  "dependencies": {
+    "cookie": "^1.0.2",
+    "jose": "^6.3.1"
+  },
+  "peerDependencies": {
+    "@angular-devkit/schematics": "^21 || ^22",
+    "@nestjs/common": "^11 || ^12",
+    "@nestjs/core": "^11 || ^12",
+    "@nestjs/terminus": "^11 || ^12",
+    "@nhost/nhost-js": "^4.11.0",
+    "@opentelemetry/api": "^1.9.0",
+    "graphql": "^16.11.0",
+    "graphql-ws": "^6",
+    "prom-client": "^15",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "peerDependenciesMeta": {
+    "@angular-devkit/schematics": {
+      "optional": true
+    },
+    "@nestjs/terminus": {
+      "optional": true
+    },
+    "graphql-ws": {
+      "optional": true
+    },
+    "graphql": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
+    "prom-client": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@angular-devkit/schematics": "22.3.2",
+    "@apollo/server": "^5",
+    "@as-integrations/express5": "^1",
+    "@commitlint/cli": "^21",
+    "@commitlint/config-angular": "^21",
+    "@fastify/multipart": "^10.1.0",
+    "@nestjs/apollo": "^14",
+    "@nestjs/common": "12.7.6",
+    "@nestjs/config": "^12",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/graphql": "^14",
+    "@nestjs/mercurius": "^14",
+    "@nestjs/platform-express": "12.7.6",
+    "@nestjs/platform-fastify": "12.7.6",
+    "@nestjs/terminus": "12.2.1",
+    "@nestjs/testing": "12.7.6",
+    "@nhost/nhost-js": "4.11.0",
+    "@opentelemetry/api": "^1.9.0",
+    "@types/node": "^22",
+    "@types/ws": "^8",
+    "@vitest/coverage-v8": "5.1.2",
+    "fastify": "^5",
+    "graphql": "^16.11.0",
+    "graphql-ws": "^6",
+    "husky": "9.1.7",
+    "lint-staged": "^17",
+    "mercurius": "^16.11",
+    "oxlint": "^1",
+    "prettier": "^3",
+    "prom-client": "^15",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "ws": "^8"
+  }
+}

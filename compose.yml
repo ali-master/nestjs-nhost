@@ -1,0 +1,88 @@
+name: nest-nhost-dev
+services:
+  postgres:
+    extends: {file: compose.lite.yml, service: postgres}
+  graphql:
+    extends: {file: compose.lite.yml, service: graphql}
+  auth:
+    image: nhost/auth:0.40.2
+    depends_on:
+      graphql: {condition: service_healthy}
+    ports: ["127.0.0.1:${AUTH_PORT:-14009}:4000"]
+    environment:
+      AUTH_API_PREFIX: /v1
+      AUTH_HOST: 0.0.0.0
+      AUTH_PORT: "4000"
+      AUTH_SERVER_URL: http://127.0.0.1:${AUTH_PORT:-14009}/v1
+      AUTH_CLIENT_URL: http://127.0.0.1:3000
+      AUTH_EMAIL_SIGNIN_EMAIL_VERIFIED_REQUIRED: "false"
+      AUTH_GRAVATAR_ENABLED: "false"
+      AUTH_PASSWORD_HIBP_ENABLED: "false"
+      AUTH_SMTP_HOST: mailhog
+      AUTH_SMTP_PORT: "1025"
+      AUTH_SMTP_SECURE: "false"
+      AUTH_SMTP_SENDER: local@example.test
+      AUTH_USER_DEFAULT_ALLOWED_ROLES: user,me
+      AUTH_USER_DEFAULT_ROLE: user
+      HASURA_GRAPHQL_ADMIN_SECRET: ${LOCAL_ADMIN:?run npm run local:init}
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:${LOCAL_DB_PASSWORD:?run npm run local:init}@postgres:5432/postgres
+      HASURA_GRAPHQL_GRAPHQL_URL: http://graphql:8080/v1/graphql
+      HASURA_GRAPHQL_JWT_SECRET: '{"type":"HS256","key":"${LOCAL_JWT:?run npm run local:init}"}'
+      POSTGRES_MIGRATIONS_CONNECTION: postgres://postgres:${LOCAL_DB_PASSWORD:?run npm run local:init}@postgres:5432/postgres
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://localhost:4000/healthz"]
+      interval: 3s
+      retries: 40
+  mailhog:
+    image: jcalonso/mailhog:v1.0.1
+    ports: ["127.0.0.1:${MAIL_PORT:-18029}:8025"]
+  minio:
+    image: nhost/minio:RELEASE.2025-02-28T09-55-16Z
+    entrypoint: ["/bin/sh"]
+    command: ["-c", "mkdir -p /data/nhost && exec /usr/bin/minio server --address :9000 /data"]
+    environment:
+      MINIO_ROOT_USER: nhost-local
+      MINIO_ROOT_PASSWORD: ${LOCAL_S3:?run npm run local:init}
+    volumes: ["objects:/data"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 3s
+      retries: 30
+  storage:
+    image: nhost/storage:0.7.2
+    depends_on:
+      minio: {condition: service_healthy}
+      auth: {condition: service_healthy}
+    ports: ["127.0.0.1:${STORAGE_PORT:-15009}:5000"]
+    command: ["serve"]
+    environment:
+      BIND: :5000
+      HASURA_ENDPOINT: http://graphql:8080/v1
+      HASURA_GRAPHQL_ADMIN_SECRET: ${LOCAL_ADMIN:?run npm run local:init}
+      HASURA_METADATA: "1"
+      POSTGRES_MIGRATIONS: "1"
+      POSTGRES_MIGRATIONS_SOURCE: postgres://postgres:${LOCAL_DB_PASSWORD:?run npm run local:init}@postgres:5432/postgres?sslmode=disable
+      PUBLIC_URL: http://127.0.0.1:${STORAGE_PORT:-15009}
+      S3_ACCESS_KEY: nhost-local
+      S3_SECRET_KEY: ${LOCAL_S3:?run npm run local:init}
+      S3_BUCKET: nhost
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: ""
+      S3_ROOT_FOLDER: ""
+  functions:
+    image: nhost/functions:22-1.4.0
+    ports: ["127.0.0.1:${FUNCTIONS_PORT:-13009}:3000"]
+    volumes:
+      - ./local/runtime:/opt/project
+      - root_modules:/opt/project/node_modules
+      - function_modules:/opt/project/functions/node_modules
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://localhost:3000/healthz"]
+      interval: 4s
+      retries: 45
+volumes:
+  pgdata: {}
+  objects: {}
+  root_modules: {}
+  function_modules: {}
+

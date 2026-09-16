@@ -1,0 +1,19 @@
+name: nest-nhost-test
+services:
+  postgres:
+    ports: !override ["127.0.0.1:${DB_PORT:-25439}:5432"]
+  graphql:
+    ports: !override ["127.0.0.1:${GRAPH_PORT:-28089}:8080"]
+  auth:
+    ports: !override ["127.0.0.1:${AUTH_PORT:-24009}:4000"]
+    environment:
+      AUTH_SERVER_URL: http://127.0.0.1:${AUTH_PORT:-24009}/v1
+  storage:
+    ports: !override ["127.0.0.1:${STORAGE_PORT:-25009}:5000"]
+    environment:
+      PUBLIC_URL: http://127.0.0.1:${STORAGE_PORT:-25009}
+  functions:
+    ports: !override ["127.0.0.1:${FUNCTIONS_PORT:-23009}:3000"]
+  mailhog:
+    ports: !override ["127.0.0.1:${MAIL_PORT:-28029}:8025"]
+

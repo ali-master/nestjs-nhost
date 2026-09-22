@@ -8,7 +8,11 @@ for (const profile of ['dev', 'test', 'lite']) {
       file,
       ['ADMIN', 'JWT', 'DB_PASSWORD', 'S3', 'WEBHOOK']
         .map((k) => 'LOCAL_' + k + '=' + randomBytes(32).toString('hex'))
-        .join('\n') + '\n',
+        .join('\n') +
+        '\n' +
+        (profile === 'test'
+          ? 'AUTH_PORT=24009\nGRAPH_PORT=28089\nSTORAGE_PORT=25009\nFUNCTIONS_PORT=23009\n'
+          : ''),
       { flag: 'wx', mode: 0o600 },
     );
 }

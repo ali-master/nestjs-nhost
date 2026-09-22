@@ -85,6 +85,9 @@ const lookup = (table) =>
   );
 if (!lookup(docs))
   await metadata('pg_track_table', { source: 'default', table: docs });
+const deliveries = { schema: 'public', name: 'deliveries' };
+if (!lookup(deliveries))
+  await metadata('pg_track_table', { source: 'default', table: deliveries });
 const owner = { _eq: 'X-Hasura-User-Id' };
 const operations = [
   [docs, 'select', { columns: '*', filter: { owner_id: owner } }],

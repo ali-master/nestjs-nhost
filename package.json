@@ -87,10 +87,12 @@
     "test:cloud": "NHOST_CLOUD=1 vitest run tests/live.spec.ts",
     "test:pack": "node scripts/pack.mjs",
     "test:docs": "node scripts/docs.mjs",
-    "sample": "npm run build && tsc -p sample && node sample/dist/main.js",
+    "sample": "npm run build && tsc -p sample && node --env-file=.local/dev.env sample/dist/main.js",
     "release:check": "npm pack --dry-run",
     "local:init": "node scripts/init.mjs",
-    "local": "node scripts/local.mjs"
+    "local": "node scripts/local.mjs",
+    "test:sample": "npm run build && tsc -p sample && node --env-file=.local/test.env scripts/sample.mjs",
+    "worker": "npm run build && tsc -p sample && node --env-file=.local/dev.env sample/dist/worker.js"
   },
   "lint-staged": {
     "*.{ts,mjs,cjs}": "prettier --write"

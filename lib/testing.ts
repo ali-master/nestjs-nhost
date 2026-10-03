@@ -63,6 +63,7 @@ export class NhostMockClient {
       phoneNumberVerified: false,
     };
     const payload = {
+      jti: crypto.randomUUID(),
       ...claims,
       sub: id,
       exp,

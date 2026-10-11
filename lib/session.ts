@@ -1,4 +1,4 @@
-import { parse, serialize, type SerializeOptions } from 'cookie';
+import { parseCookie, stringifySetCookie, type SetCookie } from 'cookie';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import type {
   Identity,
@@ -24,18 +24,17 @@ export function credential(request: RequestLike, options: ProjectOptions) {
     return token;
   }
   if (options.cookie)
-    return parse(header(request, 'cookie') ?? '')[options.cookie];
+    return parseCookie(header(request, 'cookie') ?? '')[options.cookie];
 }
 /** Serialize an HttpOnly access-token cookie. Pass null to expire it. */
 export function sessionCookie(
   name: string,
   token: string | null,
-  options: Pick<
-    SerializeOptions,
-    'secure' | 'sameSite' | 'path' | 'maxAge'
-  > = {},
+  options: Pick<SetCookie, 'secure' | 'sameSite' | 'path' | 'maxAge'> = {},
 ) {
-  return serialize(name, token ?? '', {
+  return stringifySetCookie({
+    name,
+    value: token ?? '',
     path: '/',
     secure: true,
     sameSite: 'strict',

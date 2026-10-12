@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "module": {
+      "type": "string",
+      "description": "Path to the target Nest module",
+      "default": "src/app.module.ts"
+    }
+  },
+  "additionalProperties": false
+}

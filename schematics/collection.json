@@ -1,0 +1,34 @@
+{
+  "schematics": {
+    "setup": {
+      "description": "Configure Nhost setup",
+      "factory": "./index.cjs#setup",
+      "schema": "./schema.json"
+    },
+    "auth": {
+      "description": "Configure Nhost auth",
+      "factory": "./index.cjs#auth",
+      "schema": "./schema.json"
+    },
+    "graphql": {
+      "description": "Configure Nhost graphql",
+      "factory": "./index.cjs#graphql",
+      "schema": "./schema.json"
+    },
+    "storage": {
+      "description": "Configure Nhost storage",
+      "factory": "./index.cjs#storage",
+      "schema": "./schema.json"
+    },
+    "service": {
+      "description": "Configure Nhost service",
+      "factory": "./index.cjs#service",
+      "schema": "./schema.json"
+    },
+    "testing": {
+      "description": "Configure Nhost testing",
+      "factory": "./index.cjs#testing",
+      "schema": "./schema.json"
+    }
+  }
+}

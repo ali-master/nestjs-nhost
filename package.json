@@ -92,7 +92,8 @@
     "local:init": "node scripts/init.mjs",
     "local": "node scripts/local.mjs",
     "test:sample": "npm run build && tsc -p sample && node --env-file=.local/test.env scripts/sample.mjs",
-    "worker": "npm run build && tsc -p sample && node --env-file=.local/dev.env sample/dist/worker.js"
+    "worker": "npm run build && tsc -p sample && node --env-file=.local/dev.env sample/dist/worker.js",
+    "test:schematics": "npm run build && node scripts/schematics.mjs"
   },
   "lint-staged": {
     "*.{ts,mjs,cjs}": "prettier --write"
@@ -103,6 +104,7 @@
   },
   "peerDependencies": {
     "@angular-devkit/schematics": "^21 || ^22",
+    "@babel/parser": "^7.28.0",
     "@nestjs/common": "^11 || ^12",
     "@nestjs/core": "^11 || ^12",
     "@nestjs/terminus": "^11 || ^12",
@@ -112,8 +114,7 @@
     "graphql-ws": "^6",
     "prom-client": "^15",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1",
-    "@babel/parser": "^7.28.0"
+    "rxjs": "^7.8.1"
   },
   "peerDependenciesMeta": {
     "@angular-devkit/schematics": {
@@ -142,6 +143,7 @@
     "@angular-devkit/schematics": "22.3.2",
     "@apollo/server": "^5",
     "@as-integrations/express5": "^1",
+    "@babel/parser": "^7.28.0",
     "@commitlint/cli": "^21",
     "@commitlint/config-angular": "^21",
     "@fastify/multipart": "^10.1.10",
@@ -173,8 +175,7 @@
     "rxjs": "^7.8.2",
     "typescript": "7.1.2",
     "vitest": "5.1.2",
-    "ws": "^8",
-    "@babel/parser": "^7.28.0"
+    "ws": "^8"
   },
   "overrides": {
     "@graphql-tools/utils": "12.1.0"

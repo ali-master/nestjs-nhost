@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img"><title>NestJS Nhost • Continuous line</title><defs>
+<linearGradient id="l" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#ff8577"/><stop offset=".54" stop-color="#fe356d"/><stop offset="1" stop-color="#af1054"/></linearGradient>
+<linearGradient id="r" x1="0" y1="1" x2=".95" y2="0"><stop stop-color="#4528ad"/><stop offset=".52" stop-color="#5554ff"/><stop offset="1" stop-color="#52ddff"/></linearGradient>
+<linearGradient id="b" x1="0" y1=".1" x2=".96" y2=".9"><stop stop-color="#ff6582"/><stop offset=".38" stop-color="#f845cf"/><stop offset="1" stop-color="#876aff"/></linearGradient></defs><path d="M52 202V54L204 202V54" stroke="url(#b)" stroke-width="40" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>

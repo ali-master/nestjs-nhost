@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img"><title>NestJS Nhost • Folded ribbon</title><defs>
+<linearGradient id="l" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#ff8577"/><stop offset=".54" stop-color="#fe356d"/><stop offset="1" stop-color="#af1054"/></linearGradient>
+<linearGradient id="r" x1="0" y1="1" x2=".95" y2="0"><stop stop-color="#4528ad"/><stop offset=".52" stop-color="#5554ff"/><stop offset="1" stop-color="#52ddff"/></linearGradient>
+<linearGradient id="b" x1="0" y1=".1" x2=".96" y2=".9"><stop stop-color="#ff6582"/><stop offset=".38" stop-color="#f845cf"/><stop offset="1" stop-color="#876aff"/></linearGradient></defs><path fill="url(#l)" d="M37 78Q37 66 48 59L86 37V177Q86 189 75 196L48 212Q37 218 37 204Z"/>
+<path fill="url(#r)" d="M219 178Q219 190 208 197L170 219V79Q170 67 181 60L208 44Q219 38 219 52Z"/>
+<path fill="url(#b)" d="M48 59L86 37Q100 29 111 46L208 197L170 219Q156 227 145 210Z"/>
+<path fill="#fff" opacity=".39" d="M48 59L86 37Q100 29 111 46L208 197L110 52Q99 36 87 41Z"/>
+<path fill="#33083f" opacity=".24" d="M48 59L86 118V139Z M208 197L170 138V117Z"/></svg>

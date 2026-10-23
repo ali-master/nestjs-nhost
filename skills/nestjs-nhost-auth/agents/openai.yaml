@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Nhost Auth"
+  short_description: "Implement and test Nhost auth in NestJS"
+  default_prompt: "Use $nestjs-nhost-auth to protect NestJS routes with verified Nhost sessions, cookies, JWT roles and claims."

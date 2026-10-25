@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Nhost GraphQL"
+  short_description: "Implement and test Nhost graphql in NestJS"
+  default_prompt: "Use $nestjs-nhost-graphql to query Hasura with typed Nhost operations or integrate Nest GraphQL resolvers."

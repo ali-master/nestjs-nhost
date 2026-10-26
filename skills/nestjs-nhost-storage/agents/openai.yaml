@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Nhost Storage"
+  short_description: "Implement and test Nhost storage in NestJS"
+  default_prompt: "Use $nestjs-nhost-storage to handle Nhost files, bounded multipart streams and private downloads in NestJS."

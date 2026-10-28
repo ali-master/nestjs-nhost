@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Nhost Functions"
+  short_description: "Implement and test Nhost functions in NestJS"
+  default_prompt: "Use $nestjs-nhost-functions to invoke authenticated Nhost Functions from NestJS with typed results and cancellation."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Nhost Multi-tenancy"
+  short_description: "Implement and test Nhost multi-tenancy in NestJS"
+  default_prompt: "Use $nestjs-nhost-multitenancy to resolve allowlisted Nhost tenants with isolated JWT keys and bounded project caches."

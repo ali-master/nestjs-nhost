@@ -93,7 +93,8 @@
     "local": "node scripts/local.mjs",
     "test:sample": "npm run build && tsc -p sample && node --env-file=.local/test.env scripts/sample.mjs",
     "worker": "npm run build && tsc -p sample && node --env-file=.local/dev.env sample/dist/worker.js",
-    "test:schematics": "npm run build && node scripts/schematics.mjs"
+    "test:schematics": "npm run build && node scripts/schematics.mjs",
+    "test:skills": "node scripts/skills.mjs"
   },
   "lint-staged": {
     "*.{ts,mjs,cjs}": "prettier --write"

@@ -18,12 +18,12 @@ import type {
 } from './options.js';
 
 /** Validate project names before forming stable Nest injection keys. */
-function token(name: string, kind: string) {
+function token<K extends string>(name: string, kind: K) {
   check(
     /^[A-Za-z0-9._-]+$/.test(name),
     'Use a nonempty alphanumeric connection name with dots, underscores or hyphens',
   );
-  return 'nhost:' + name + ':' + kind;
+  return `nhost:${name}:${kind}` as const;
 }
 /** Resolve the service provider token for a named project. */
 export const getNhostToken = (name = 'default') => token(name, 'client');

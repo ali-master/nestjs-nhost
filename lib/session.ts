@@ -1,5 +1,10 @@
 import { parseCookie, stringifySetCookie, type SetCookie } from 'cookie';
-import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
+import {
+  createRemoteJWKSet,
+  jwtVerify,
+  type JWTVerifyGetKey,
+  type JWTPayload,
+} from 'jose';
 import type {
   Identity,
   ProjectOptions,
@@ -70,13 +75,12 @@ export function verifier(options: Verification) {
     );
   const source = key instanceof URL ? createRemoteJWKSet(key) : key;
   const rules = { ...settings, requiredClaims: ['sub', 'exp'] };
+  const resolve: JWTVerifyGetKey =
+    typeof source === 'function' ? source : async () => source;
   return async (token: string, requested?: string): Promise<Identity> => {
     let claims: JWTPayload;
     try {
-      const result =
-        typeof source === 'function'
-          ? await jwtVerify(token, source, rules)
-          : await jwtVerify(token, source, rules);
+      const result = await jwtVerify(token, resolve, rules);
       claims = result.payload;
     } catch (e) {
       throw nhostError(e, 'authentication');

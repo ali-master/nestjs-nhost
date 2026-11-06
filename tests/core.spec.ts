@@ -313,3 +313,35 @@ it('coalesces explicit rotation and never writes an old session into another req
   });
   await expect(c.rotate('')).rejects.toThrow();
 });
+
+it('rejects origin and service path changes before sending credentials', async () => {
+  const fetch = vi.fn();
+  const c = await NhostConnection.connect('safe', {
+    fetch,
+    functionsUrl: 'https://fn.example',
+    admin: { adminSecret: randomBytes(32).toString('hex') },
+  });
+  await expect(
+    c.admin().functions.fetch('@different.example/api'),
+  ).rejects.toMatchObject({ code: 'authorization' });
+  const m = new NhostMockClient();
+  const nested = await NhostConnection.connect('prefix', {
+    fetch,
+    functionsUrl: 'https://fn.example/v1',
+    jwt: m.jwt,
+  });
+  await expect(nested.client.functions.fetch('/../escape')).rejects.toThrow();
+  const user = await nested.request(m.request(await m.session('a')));
+  await expect(
+    user.client.functions.fetch('/safe', {
+      headers: { authorization: 'Bearer changed' },
+    }),
+  ).rejects.toThrow();
+  const anonymous = await nested.request({ headers: {} });
+  await expect(
+    anonymous.client.functions.fetch('/safe', {
+      headers: { 'x-hasura-role': 'staff' },
+    }),
+  ).rejects.toThrow();
+  expect(fetch).not.toHaveBeenCalled();
+});

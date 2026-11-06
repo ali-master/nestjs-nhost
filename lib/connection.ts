@@ -59,6 +59,8 @@ function validate(o: ProjectOptions) {
 function transport(
   o: ProjectOptions,
   service: Service,
+  base: URL,
+  scoped: boolean,
   requestId?: string,
   bearer?: string,
   role?: string,
@@ -66,6 +68,18 @@ function transport(
 ): ChainFunction {
   return (next) =>
     async (url, init = {}) => {
+      const target = URL.parse(url);
+      if (
+        !target ||
+        target.origin !== base.origin ||
+        target.username ||
+        target.password ||
+        !(
+          target.pathname === base.pathname ||
+          target.pathname.startsWith(base.pathname.replace(/\/$/, '') + '/')
+        )
+      )
+        throw new NhostError('authorization');
       const start = performance.now();
       const headers = new Headers(init.headers);
       if (!admin) {
@@ -74,8 +88,16 @@ function transport(
           headers.has('x-hasura-access-key')
         )
           throw new NhostError('authorization');
-        if (bearer && !headers.has('authorization'))
+        if (scoped && !role && headers.has('x-hasura-role'))
+          throw new NhostError('authorization');
+        if (bearer) {
+          if (
+            headers.has('authorization') &&
+            headers.get('authorization') !== 'Bearer ' + bearer
+          )
+            throw new NhostError('authorization');
           headers.set('authorization', 'Bearer ' + bearer);
+        }
         if (role) {
           if (
             headers.has('x-hasura-role') &&
@@ -138,8 +160,14 @@ function sdk(
     configure: [
       ...(admin && o.admin ? [withAdminSession(o.admin)] : (o.configure ?? [])),
       (clients) => {
-        for (const s of services)
-          clients[s].pushChainFunction(transport(o, s, id, token, role, admin));
+        for (const s of services) {
+          const base = new URL(
+            s === 'graphql' ? clients.graphql.url : clients[s].baseURL,
+          );
+          clients[s].pushChainFunction(
+            transport(o, s, base, !!request, id, token, role, admin),
+          );
+        }
       },
     ],
   };
@@ -150,7 +178,6 @@ class Project {
   readonly admin?: NhostClient;
   /** Construct the verifier and privileged client only for an opted-in project. */
   constructor(readonly options: ProjectOptions) {
-    validate(options);
     if (options.jwt) this.verify = verifier(options.jwt);
     if (options.admin)
       this.admin = createNhostClient({
@@ -176,7 +203,7 @@ class Project {
     const user = token ? await this.verify?.(token, requested) : undefined;
     if (!user && requested !== undefined) throw new NhostError('authorization');
     const client = createServerClient({
-      ...sdk(o, request, existing ? undefined : token, user?.role),
+      ...sdk(o, request, token, user?.role),
       storage,
     });
     return {

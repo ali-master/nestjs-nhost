@@ -42,7 +42,7 @@ export const NhostPolicy = (test: Policy) => SetMetadata(policy, test);
 type Carrier = {
   req?: RequestLike;
   request?: RequestLike;
-  [scope]?: NhostRequest;
+  [scope]?: Map<ReturnType<ExecutionContext['getHandler']>, NhostRequest>;
 };
 /** Locate the shared transport envelope used by both guards and parameter decorators. */
 function carrier(ctx: ExecutionContext): Carrier {
@@ -56,6 +56,24 @@ function carrier(ctx: ExecutionContext): Carrier {
     default:
       return ctx.switchToHttp().getRequest<Carrier>();
   }
+}
+/** Keep concurrent resolver and message identities on independent invocation objects. */
+function invocation(ctx: ExecutionContext): Carrier {
+  if (ctx.getType<string>() === 'ws') {
+    const data: unknown = ctx.switchToWs().getData();
+    if (!data || typeof data !== 'object')
+      throw new NhostError(
+        'configuration',
+        undefined,
+        'Supply a message object for socket identity',
+      );
+    return data;
+  }
+  return carrier(ctx);
+}
+/** Read only the state authorized for this handler. */
+function current(ctx: ExecutionContext) {
+  return invocation(ctx)[scope]?.get(ctx.getHandler());
 }
 /** Extract HTTP, Fastify or resolver requests. Other transports supply an extractor. */
 export function nhostRequest(ctx: ExecutionContext): RequestLike {
@@ -85,7 +103,9 @@ export class NhostAuthGuard implements CanActivate {
     if (access === 'public') return true;
     const connection = this.registry.get(read<string>(project));
     const req = (connection.context ?? nhostRequest)(ctx);
-    const state = await connection.request(req);
+    const state = await connection.request(
+      ctx.getType<string>() === 'ws' ? { headers: req.headers } : req,
+    );
     const { user } = state;
     const allowed = read<string[]>(roles),
       expected = read<Record<string, unknown>>(claims),
@@ -103,7 +123,8 @@ export class NhostAuthGuard implements CanActivate {
     ) {
       throw new NhostError('authorization');
     }
-    carrier(ctx)[scope] = state;
+    const states = (invocation(ctx)[scope] ??= new Map());
+    states.set(ctx.getHandler(), state);
     return true;
   }
 }
@@ -111,33 +132,33 @@ export class NhostAuthGuard implements CanActivate {
 export { NhostAuthGuard as NhostRolesGuard };
 /** Read user from the authenticated guard context. */
 export const NhostUser = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope]?.user,
+  (_: unknown, ctx: ExecutionContext) => current(ctx)?.user,
 );
 /** Read session from the authenticated guard context. */
 export const NhostSession = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope]?.session,
+  (_: unknown, ctx: ExecutionContext) => current(ctx)?.session,
 );
 /** Read accesstoken from the authenticated guard context. */
 export const NhostAccessToken = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope]?.accessToken,
+  (_: unknown, ctx: ExecutionContext) => current(ctx)?.accessToken,
 );
 /** Read claims from the authenticated guard context. */
 export const NhostClaims = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope]?.user?.claims,
+  (_: unknown, ctx: ExecutionContext) => current(ctx)?.user?.claims,
 );
 /** Read role from the authenticated guard context. */
 export const NhostRole = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope]?.user?.role,
+  (_: unknown, ctx: ExecutionContext) => current(ctx)?.user?.role,
 );
 /** Read userid from the authenticated guard context. */
 export const NhostUserId = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope]?.user?.id,
+  (_: unknown, ctx: ExecutionContext) => current(ctx)?.user?.id,
 );
 /** Read tenant from the authenticated guard context. */
 export const NhostTenant = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope]?.tenant,
+  (_: unknown, ctx: ExecutionContext) => current(ctx)?.tenant,
 );
 /** Read context from the authenticated guard context. */
 export const NhostContext = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => carrier(ctx)[scope],
+  (_: unknown, ctx: ExecutionContext) => current(ctx),
 );

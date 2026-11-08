@@ -343,3 +343,56 @@ it('extracts GraphQL, RPC and socket carriers without importing an adapter', () 
   }
   expect(() => nhostRequest(new ExecutionContextHost([{}]))).toThrow();
 });
+
+it('isolates resolver handlers on a shared envelope and rechecks socket messages', async () => {
+  const { Reflector } = await import('@nestjs/core');
+  const { NhostRegistry } = await import('../lib/index.js');
+  const { ROUTE_ARGS_METADATA } = await import('@nestjs/common/constants.js');
+  const mock = new NhostMockClient();
+  const registry = new NhostRegistry();
+  for (const name of ['default', 'other'])
+    registry.add(await NhostConnection.connect(name, { jwt: mock.jwt }));
+  const guard = new NhostAuthGuard(registry, new Reflector());
+  class Routes {
+    first(@NhostTenant() name: string) {
+      return name;
+    }
+    @NhostProject('other') second(@NhostTenant() name: string) {
+      return name;
+    }
+  }
+  const req = mock.request(await mock.session('u'));
+  const shared = { req };
+  const contexts = (['first', 'second'] as const).map((method) => {
+    const ctx = new ExecutionContextHost(
+      [null, {}, shared],
+      Routes,
+      Routes.prototype[method],
+    );
+    ctx.setType('graphql');
+    return { ctx, method };
+  });
+  await Promise.all(contexts.map((item) => guard.canActivate(item.ctx)));
+  for (const { method, ctx } of contexts) {
+    const metadata: Record<
+      string,
+      { factory: (data: unknown, ctx: ExecutionContext) => unknown }
+    > = Reflect.getMetadata(ROUTE_ARGS_METADATA, Routes, method);
+    expect(Object.values(metadata)[0]!.factory(undefined, ctx)).toBe(
+      method === 'first' ? 'default' : 'other',
+    );
+  }
+  const ws = (data: unknown) => {
+    const ctx = new ExecutionContextHost(
+      [{ request: req }, data],
+      Routes,
+      Routes.prototype.first,
+    );
+    ctx.setType('ws');
+    return guard.canActivate(ctx);
+  };
+  await expect(ws({})).resolves.toBe(true);
+  await expect(ws(1)).rejects.toMatchObject({ code: 'configuration' });
+  req.headers.authorization = 'Bearer expired';
+  await expect(ws({})).rejects.toMatchObject({ code: 'authentication' });
+});

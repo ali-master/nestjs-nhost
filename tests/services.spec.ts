@@ -207,3 +207,19 @@ it('reconnects a real local WebSocket subscription with fresh auth and disposes 
     await running.dispose();
   }
 });
+
+it('counts only failed responses and propagates transport errors after ending spans', async () => {
+  const registry = new Registry();
+  const observe = nhostMetrics(registry);
+  observe({ service: 'storage', milliseconds: 12, status: 201 });
+  observe({ service: 'storage', milliseconds: 5, status: 403 });
+  expect(await registry.metrics()).toContain(
+    'nhost_http_errors_total{service="storage"} 1',
+  );
+  const error = new TypeError('network');
+  await expect(
+    tracedFetch('graphql')(async () => {
+      throw error;
+    })('https://api.example'),
+  ).rejects.toBe(error);
+});

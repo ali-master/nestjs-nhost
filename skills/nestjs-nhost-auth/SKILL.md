@@ -14,7 +14,8 @@ import { NhostAuthGuard, NhostRoles, NhostUserId } from '@usex/nestjs-nhost/auth
 @Controller('account')
 @UseGuards(NhostAuthGuard)
 export class Account {
-  @Get() @NhostRoles('user')
+  @Get()
+  @NhostRoles('user')
   me(@NhostUserId() id: string) { return { id } }
 }
 ```

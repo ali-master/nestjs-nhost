@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { NhostConnection } from '../lib/index.js';
 import { randomUUID } from 'node:crypto';
 import { uploadFile } from '../lib/storage.js';
+
 const env = process.env;
 const base = (port: string | undefined, fallback: number) =>
   'http://127.0.0.1:' + (port ?? fallback);
@@ -78,13 +79,11 @@ it.runIf(env.NHOST_LOCAL === '1')(
     const rotated = await connection.rotate(a.session.refreshToken);
     expect(rotated.refreshToken !== a.session.refreshToken).toBe(true);
     await a.client.auth.signOut({ refreshToken: rotated.refreshToken });
-    await connection
-      .admin()
-      .graphql.request({
-        query:
-          'mutation Delete($id:uuid!){ delete_documents_by_pk(id:$id){ id } }',
-        variables: { id },
-      });
+    await connection.admin().graphql.request({
+      query:
+        'mutation Delete($id:uuid!){ delete_documents_by_pk(id:$id){ id } }',
+      variables: { id },
+    });
     await connection.onModuleDestroy();
   },
   45000,

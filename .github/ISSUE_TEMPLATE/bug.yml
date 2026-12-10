@@ -1,0 +1,17 @@
+name: Bug report
+description: Reproduce a problem without disclosing secrets
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Library, SDK, NestJS and Node versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction, expected outcome and observed behavior
+      description: Remove tokens, user data, signed links and secrets. Report security issues privately.
+    validations:
+      required: true
+

@@ -1,0 +1,11 @@
+name: Feature request
+description: Propose a NestJS integration improvement
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: Use case and example
+      description: Include the relevant public SDK API and expected Nest behavior.
+    validations:
+      required: true
+

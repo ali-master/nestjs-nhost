@@ -1,0 +1,55 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+env:
+  HUSKY: '0'
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: 26, cache: npm}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run coverage
+      - run: npm run test:docs
+      - run: npm run test:skills
+      - run: npm run test:schematics
+      - run: npm audit --audit-level=high
+  consumer:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        nest: [11, 12]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:pack
+        env:
+          NEST_MAJOR: ${{ matrix.nest }}
+  services:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: 26, cache: npm}
+      - run: npm ci
+      - run: npm run local -- test
+      - run: npm run test:local
+      - run: npm run test:sample
+      - if: always()
+        run: npm run local -- test stop
+

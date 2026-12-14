@@ -1,0 +1,26 @@
+name: Prepare release candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    environment: release-review
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: 26, cache: npm}
+      - run: npm ci
+      - run: npm run typecheck && npm run lint && npm run coverage
+      - run: npm run test:docs && npm run test:schematics
+      - run: npm audit --audit-level=high
+      - run: npm run test:pack
+      - run: npm pack
+      - uses: actions/upload-artifact@v6
+        with:
+          name: nhost-package
+          path: usex-nestjs-nhost-*.tgz
+          if-no-files-found: error
+

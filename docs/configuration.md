@@ -5,6 +5,7 @@ Each root accepts every [NhostClientOptions field](https://docs.nhost.io/referen
 ```ts
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { NhostModule } from '@usex/nestjs-nhost'
+
 export const cloud = NhostModule.forRootAsync({
   imports: [ConfigModule], inject: [ConfigService], name: 'cloud',
   useFactory: (config: ConfigService) => ({
@@ -17,6 +18,7 @@ export const cloud = NhostModule.forRootAsync({
 
 ```ts
 import { NhostModule, type NhostOptionsFactory } from '@usex/nestjs-nhost'
+
 export class Direct implements NhostOptionsFactory {
   createNhostOptions() {
     return {
@@ -48,6 +50,7 @@ For `useExisting: Direct` import a module exporting Direct. Choose exactly one s
 import { createNhostClient } from '@nhost/nhost-js'
 import { withHeadersMiddleware } from '@nhost/nhost-js/fetch'
 import { NhostModule } from '@usex/nestjs-nhost'
+
 export const service = NhostModule.forRoot({
   clientFactory: options => createNhostClient(options),
   configure: [({ functions }) => functions.pushChainFunction(

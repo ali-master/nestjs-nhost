@@ -24,6 +24,7 @@ Attach this entry to the tracked public.documents table. Configure an HTTPS URL 
 ```ts
 import { Controller, Module, Post, UseGuards } from '@nestjs/common'
 import { NHOST_WEBHOOK, NhostWebhookGuard, NhostScheduledEvent, NhostWebhook } from '@usex/nestjs-nhost/events'
+
 @Controller('events')
 @UseGuards(NhostWebhookGuard)
 class Incoming {
@@ -32,6 +33,7 @@ class Incoming {
   @Post('custom') @NhostWebhook()
   custom() { return { accepted: true } }
 }
+
 @Module({
   controllers: [Incoming],
   providers: [NhostWebhookGuard, { provide: NHOST_WEBHOOK, useFactory: () => ({

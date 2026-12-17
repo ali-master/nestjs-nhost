@@ -1,5 +1,6 @@
 import {
   Catch,
+  Inject,
   HttpException,
   type ArgumentsHost,
   type ExceptionFilter,
@@ -68,10 +69,13 @@ export function check(condition: unknown, hint: string): asserts condition {
 @Catch(FetchError, NhostError)
 export class NhostExceptionFilter implements ExceptionFilter {
   /** Inject the HTTP adapter for either supported HTTP platform. */
-  constructor(private readonly host: HttpAdapterHost) {}
+  constructor(
+    @Inject(HttpAdapterHost) private readonly host: HttpAdapterHost,
+  ) {}
   /** Send only the sanitized status and public body. */
   catch(error: unknown, context: ArgumentsHost) {
     const e = nhostError(error);
+    if (context.getType<string>() !== 'http') return e;
     this.host.httpAdapter.reply(
       context.switchToHttp().getResponse(),
       e.getResponse(),

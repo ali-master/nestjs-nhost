@@ -41,6 +41,11 @@ for (const fastify of [false, true]) {
       { headers: { ...headers, 'x-project': 'missing' } },
       404,
     );
+    const denied = await (
+      await request('/graphql', json({ query: '{ titles }' }, {}))
+    ).json();
+    assert.ok(denied.errors?.length && !denied.data?.titles);
+    await request('/documents/report', json({}), 403);
     const login = await request(
       '/login',
       json(credentials, { origin: 'https://localhost:3000' }),

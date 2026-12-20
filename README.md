@@ -1,4 +1,6 @@
-<p align="center"><img src="assets/logo.svg" width="124" height="124" alt="Folded N in coral and indigo"></p>
+<p align="center">
+    <img src="assets/logo.svg" width="124" height="124" alt="Folded N in coral and indigo">
+</p>
 
 # NestJS Nhost
 

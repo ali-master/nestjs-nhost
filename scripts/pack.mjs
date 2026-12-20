@@ -33,7 +33,7 @@ try {
   for (const { path } of packed.files)
     assert.match(
       path,
-      /^(dist\/|README.md$|LICENSE$|CHANGELOG.md$|package.json$|docs\/|skills\/|assets\/logo.svg$|schematics\/)/,
+      /^(dist\/|README.md$|SECURITY.md$|CONTRIBUTING.md$|CODE_OF_CONDUCT.md$|LICENSE$|CHANGELOG.md$|package.json$|docs\/|skills\/|assets\/logo.svg$|schematics\/)/,
     );
   console.log(
     packed.filename,
@@ -90,6 +90,8 @@ import {Module,Injectable} from '@nestjs/common'
 import {NestFactory} from '@nestjs/core'
 import {NhostModule,InjectNhost,type NhostClient,type NhostOptions} from '${name}'
 import assert from 'node:assert/strict'
+type Assert<T extends true>=T
+type Contract=Assert<0 extends (1 & NhostClient['auth']['signInEmailPassword'])?false:true>
 const options:NhostOptions={subdomain:'sample',region:'eu-central-1'}
 @Injectable()
 class Service{

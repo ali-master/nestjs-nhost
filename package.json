@@ -28,7 +28,10 @@
     "skills",
     "docs",
     "assets/logo.svg",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md"
   ],
   "sideEffects": false,
   "main": "./dist/index.js",

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { NhostConnection } from '../lib/index.js';
 import { randomUUID } from 'node:crypto';
-import { uploadFile } from '../lib/storage.js';
+import { uploadFile } from '../lib/utils/nhost-upload.util.js';
 
 const env = process.env;
 const base = (port: string | undefined, fallback: number) =>

@@ -1,5 +1,7 @@
 import { Counter, Histogram, type Registry } from 'prom-client';
-import type { Measurement } from './options.js';
+
+import type { Measurement } from '../interfaces/nhost-project-options.interface.js';
+
 /** Register once per application registry. User-controlled inputs are never labels. */
 export function nhostMetrics(registry: Registry) {
   const errors = new Counter({

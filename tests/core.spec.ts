@@ -21,7 +21,7 @@ import {
   type NhostRequest,
   type NhostOptions,
 } from '../lib/index.js';
-import { NhostMockClient, NhostTestingModule } from '../lib/testing.js';
+import { NhostMockClient, NhostTestingModule } from '../lib/testing/index.js';
 
 it('resolves named services, feature imports, request storage and shutdown', async () => {
   const dispose = vi.fn();

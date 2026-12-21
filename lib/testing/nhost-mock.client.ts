@@ -5,8 +5,9 @@ import type { StoredSession } from '@nhost/nhost-js';
 import type { FetchFunction } from '@nhost/nhost-js/fetch';
 import { createNhostClient } from '@nhost/nhost-js';
 import { MemoryStorage } from '@nhost/nhost-js/session';
-import { NhostModule, getNhostToken } from './module.js';
-import type { Verification } from './options.js';
+
+import { getNhostToken } from '../utils/nhost-token.util.js';
+import type { Verification } from '../interfaces/nhost-project-options.interface.js';
 
 /** Fixture with a real SDK and a queue of isolated HTTP responses. Never uses the network. */
 export class NhostMockClient {
@@ -92,17 +93,5 @@ export class NhostMockClient {
   /** Override the service client in a Nest test. */
   provider(name?: string) {
     return { provide: getNhostToken(name), useValue: this.client };
-  }
-}
-/** Install a named mock including request and guard providers. */
-export class NhostTestingModule {
-  /** Include in TestingModule imports without Jest or Vitest as runtime dependencies. */
-  static forRoot(mock = new NhostMockClient(), name?: string) {
-    return NhostModule.forRoot({
-      name,
-      client: mock.client,
-      fetch: mock.fetch,
-      jwt: mock.jwt,
-    });
   }
 }

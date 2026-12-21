@@ -2,40 +2,19 @@ import { timingSafeEqual } from 'node:crypto';
 import {
   Inject,
   Injectable,
-  SetMetadata,
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { nhostRequest } from './auth.js';
-import { header, isRecord } from './session.js';
-import { NhostError, check } from './errors.js';
-const event = Symbol('webhook');
-/** Accept a verified arbitrary webhook. */
-export const NhostWebhook = () => SetMetadata(event, { kind: 'custom' });
-/** Match a Hasura event trigger by its configured name. */
-export const NhostEvent = (name: string) =>
-  SetMetadata(event, { kind: 'trigger', name });
-/** Match a Hasura Action by its configured name. */
-export const NhostAction = (name: string) =>
-  SetMetadata(event, { kind: 'action', name });
-/** Match a scheduled event with an optional cron name. */
-export const NhostScheduledEvent = (name?: string) =>
-  SetMetadata(event, { kind: 'scheduled', name });
-/** Supply a shared header via a Nest value or factory provider. */
-export const NHOST_WEBHOOK = Symbol('Nhost webhook options');
-/** Secrets must come from trusted application configuration. */
-export interface WebhookOptions {
-  /** Hasura header value configured using value_from_env. */
-  secret: string;
-  /** Incoming secret header, default x-webhook-secret. */
-  header?: string;
-  /** Optional additional verification for providers with a real raw-body signature scheme. */
-  verify?: (
-    raw: Buffer,
-    headers: Record<string, string | string[] | undefined>,
-  ) => boolean | Promise<boolean>;
-}
+
+import { nhostRequest } from '../utils/nhost-context.util.js';
+import { header } from '../utils/nhost-session.util.js';
+import { isRecord } from '../utils/is-record.util.js';
+import { NhostError } from '../errors/nhost.error.js';
+import { check } from '../utils/nhost-error.util.js';
+import type { WebhookOptions } from './nhost-webhook-options.interface.js';
+import { NHOST_WEBHOOK, WEBHOOK_METADATA } from './nhost-webhook.constants.js';
+
 /** Authenticate inbound webhooks and bind the route to the expected trigger. */
 @Injectable()
 export class NhostWebhookGuard implements CanActivate {
@@ -65,7 +44,7 @@ export class NhostWebhookGuard implements CanActivate {
     const match = this.reflector.getAllAndOverride<{
       kind: string;
       name?: string;
-    }>(event, [ctx.getHandler(), ctx.getClass()]);
+    }>(WEBHOOK_METADATA, [ctx.getHandler(), ctx.getClass()]);
     const body = 'body' in req && isRecord(req.body) ? req.body : {};
     if (!match) throw new NhostError('authorization');
     const item = match.kind === 'scheduled' ? body : body[match.kind];

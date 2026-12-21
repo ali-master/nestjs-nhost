@@ -16,16 +16,16 @@ import {
   NhostError,
   type Measurement,
 } from '../lib/index.js';
-import { NhostMockClient } from '../lib/testing.js';
-import { NhostHealthIndicator } from '../lib/health.js';
-import { tracedFetch } from '../lib/telemetry.js';
-import { nhostMetrics } from '../lib/metrics.js';
+import { NhostMockClient } from '../lib/testing/index.js';
+import { NhostHealthIndicator } from '../lib/health/nhost-health.indicator.js';
+import { tracedFetch } from '../lib/observability/nhost-telemetry.js';
+import { nhostMetrics } from '../lib/observability/nhost-metrics.js';
 import {
   NhostSubscriptions,
   partialData,
   formatNhostError,
-} from '../lib/graphql.js';
-import { uploadFile } from '../lib/storage.js';
+} from '../lib/graphql/index.js';
+import { uploadFile } from '../lib/utils/nhost-upload.util.js';
 
 it('bounds binary uploads, zero length, truncated and invalid streams', async () => {
   for (const item of [

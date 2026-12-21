@@ -35,7 +35,7 @@ import {
   verifier,
   sessionCookie,
   nhostRequest,
-} from '../lib/auth.js';
+} from '../lib/auth/index.js';
 import {
   NhostWebhookGuard,
   NHOST_WEBHOOK,
@@ -43,8 +43,8 @@ import {
   NhostWebhook,
   NhostScheduledEvent,
   NhostEvent,
-} from '../lib/events.js';
-import { NhostMockClient } from '../lib/testing.js';
+} from '../lib/events/index.js';
+import { NhostMockClient } from '../lib/testing/index.js';
 import { randomBytes } from 'node:crypto';
 
 it('rejects invalid signatures, missing claims, wrong issuer and audience and expired sessions', async () => {

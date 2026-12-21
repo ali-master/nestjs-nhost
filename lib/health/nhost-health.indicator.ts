@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { HealthIndicatorService } from '@nestjs/terminus';
-import { NhostRegistry } from './module.js';
-import { check, nhostError } from './errors.js';
-import type { Service } from './options.js';
+
+import { NhostRegistry } from '../services/nhost-registry.service.js';
+import { check, nhostError } from '../utils/nhost-error.util.js';
+import type { Service } from '../interfaces/nhost-project-options.interface.js';
 
 /** Read-only readiness probes using the configured service client. */
 @Injectable()

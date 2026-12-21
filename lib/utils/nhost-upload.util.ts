@@ -1,5 +1,7 @@
 import type { Readable } from 'node:stream';
-import { check, NhostError } from './errors.js';
+
+import { check } from './nhost-error.util.js';
+import { NhostError } from '../errors/nhost.error.js';
 
 /** Enforce a byte ceiling during multipart conversion, including unknown-length streams. */
 export async function uploadFile(

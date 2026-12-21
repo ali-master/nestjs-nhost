@@ -7,7 +7,9 @@ import {
   type Tracer,
 } from '@opentelemetry/api';
 import type { ChainFunction, FetchFunction } from '@nhost/nhost-js/fetch';
-import type { Service } from './options.js';
+
+import type { Service } from '../interfaces/nhost-project-options.interface.js';
+
 /** Trace the terminal fetch call and propagate W3C context without recording URLs or credentials. */
 export function tracedFetch(
   service: Service,

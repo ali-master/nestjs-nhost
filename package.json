@@ -43,36 +43,36 @@
       "default": "./dist/index.js"
     },
     "./auth": {
-      "types": "./dist/auth.d.ts",
-      "default": "./dist/auth.js"
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
     },
     "./storage": {
-      "types": "./dist/storage.d.ts",
-      "default": "./dist/storage.js"
+      "types": "./dist/utils/nhost-upload.util.d.ts",
+      "default": "./dist/utils/nhost-upload.util.js"
     },
     "./graphql": {
-      "types": "./dist/graphql.d.ts",
-      "default": "./dist/graphql.js"
+      "types": "./dist/graphql/index.d.ts",
+      "default": "./dist/graphql/index.js"
     },
     "./events": {
-      "types": "./dist/events.d.ts",
-      "default": "./dist/events.js"
+      "types": "./dist/events/index.d.ts",
+      "default": "./dist/events/index.js"
     },
     "./health": {
-      "types": "./dist/health.d.ts",
-      "default": "./dist/health.js"
+      "types": "./dist/health/nhost-health.indicator.d.ts",
+      "default": "./dist/health/nhost-health.indicator.js"
     },
     "./testing": {
-      "types": "./dist/testing.d.ts",
-      "default": "./dist/testing.js"
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     },
     "./telemetry": {
-      "types": "./dist/telemetry.d.ts",
-      "default": "./dist/telemetry.js"
+      "types": "./dist/observability/nhost-telemetry.d.ts",
+      "default": "./dist/observability/nhost-telemetry.js"
     },
     "./metrics": {
-      "types": "./dist/metrics.d.ts",
-      "default": "./dist/metrics.js"
+      "types": "./dist/observability/nhost-metrics.d.ts",
+      "default": "./dist/observability/nhost-metrics.js"
     },
     "./package.json": "./package.json",
     "./schematics/collection.json": "./schematics/collection.json"

@@ -1,53 +1,16 @@
-import { parseCookie, stringifySetCookie, type SetCookie } from 'cookie';
 import {
   createRemoteJWKSet,
   jwtVerify,
   type JWTVerifyGetKey,
   type JWTPayload,
 } from 'jose';
-import type {
-  Identity,
-  ProjectOptions,
-  RequestLike,
-  Verification,
-} from './options.js';
-import { check, nhostError, NhostError } from './errors.js';
 
-/** Read a single header and reject ambiguous multi-value credentials. */
-export function header(request: RequestLike, name: string) {
-  const value = request.headers[name.toLowerCase()];
-  if (Array.isArray(value)) throw new NhostError('authentication');
-  return value;
-}
-/** Read exactly one credential source, failing closed for malformed Bearer headers. */
-export function credential(request: RequestLike, options: ProjectOptions) {
-  if (options.extractToken) return options.extractToken(request);
-  const raw = header(request, options.header ?? 'authorization');
-  if (raw !== undefined) {
-    const token = /^Bearer ([^\s,]+)$/i.exec(raw)?.[1];
-    if (!token) throw new NhostError('authentication');
-    return token;
-  }
-  if (options.cookie)
-    return parseCookie(header(request, 'cookie') ?? '')[options.cookie];
-}
-/** Serialize an HttpOnly access-token cookie. Pass null to expire it. */
-export function sessionCookie(
-  name: string,
-  token: string | null,
-  options: Pick<SetCookie, 'secure' | 'sameSite' | 'path' | 'maxAge'> = {},
-) {
-  return stringifySetCookie({
-    name,
-    value: token ?? '',
-    path: '/',
-    secure: true,
-    sameSite: 'strict',
-    ...options,
-    httpOnly: true,
-    ...(token === null ? { maxAge: 0 } : {}),
-  });
-}
+import type { Identity } from '../interfaces/nhost-request.interface.js';
+import type { Verification } from '../interfaces/nhost-project-options.interface.js';
+import { NhostError } from '../errors/nhost.error.js';
+import { check, nhostError } from './nhost-error.util.js';
+import { isRecord } from './is-record.util.js';
+
 /** Build a project-local verification function with a reusable remote key cache. */
 export function verifier(options: Verification) {
   const {
@@ -104,8 +67,4 @@ export function verifier(options: Verification) {
       throw new NhostError('authorization');
     return { id: claims.sub, claims, hasura, role, roles };
   };
-}
-/** Narrow structured untrusted values before accessing fields. */
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

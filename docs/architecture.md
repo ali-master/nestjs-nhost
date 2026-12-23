@@ -34,3 +34,19 @@ export class Feature {}
 
 The same root instance may be re-exported across features. A request dependency makes its consumer request scoped. Standalone workers should inject the service client, or explicitly create a fresh request with `connection.request({headers:{}})`. For authenticated endpoints apply the guard even if the request provider is injected. Missing credentials still allow an anonymous scope. Close the Nest application to run `dispose`. When using `NhostConnection.connect` directly call `onModuleDestroy` yourself.
 
+
+## Library layout
+
+Applications import the [public entry points](api.md). Inside the library, import the defining file directly. This keeps the registry independent of the module that wires it and lets REST consumers omit optional adapters.
+
+| Location under `lib/` | Responsibility |
+| --- | --- |
+| `nhost.module.ts`, `nhost.providers.ts` | Compose dynamic modules and build private configuration and public client providers |
+| `nhost-registry.module.ts`, `services/` | Share one registry per Nest application and keep project, request and refresh state on its owning client or connection |
+| `interfaces/`, `decorators/` | Define module, project and request contracts and named injection decorators |
+| `auth/`, `events/` | Keep each feature's guard, metadata keys and route decorators together |
+| `utils/` | Build tokens and SDK configuration, verify credentials, access execution context and convert uploads or errors |
+| `errors/`, `filters/` | Define public errors and translate failures for the active Nest transport |
+| `graphql/`, `health/`, `observability/`, `testing/` | Isolate subscription lifecycle, readiness, telemetry and test fixtures behind their respective package exports |
+
+For example, `@InjectNhostStorage('files')` and the storage provider use the same token builder. The registry holds the connection, and the connection owns request isolation. Each class has its own file. Helpers that work on explicit inputs live in focused utility files.

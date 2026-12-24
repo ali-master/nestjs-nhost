@@ -17,11 +17,13 @@ Inject the official Nhost SDK into NestJS. Give each authenticated request its o
 npm install @usex/nestjs-nhost
 ```
 
-This is the intended registry command after release. For an unpublished checkout, run `npm ci && npm pack` in the checkout and install the resulting local tarball in the consumer. Use Node.js 22.13 or later. Required peers are `@nestjs/common` and `@nestjs/core` 11 or 12, `@nhost/nhost-js` ^4.11.0, `reflect-metadata` ^0.2.2 and `rxjs` ^7.8.1. See [optional peers](docs/api.md) for adapters.
+Use Node.js 22.13 or later. Required peers are `@nestjs/common` and `@nestjs/core` 11 or 12, `@nhost/nhost-js` ^4.11.0, `reflect-metadata` ^0.2.2 and `rxjs` ^7.8.1. See [optional peers](docs/api.md) for adapters.
+
+To install from source, run `npm ci && npm pack` in the checkout and install the resulting tarball in your application.
 
 ## Agent skills
 
-Once the repository is public, the intended installation command is
+Install the optional agent skills from GitHub.
 
 ```bash
 npx skills add ali-master/nestjs-nhost --skill "nestjs-nhost*"

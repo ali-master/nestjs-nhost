@@ -1,12 +1,47 @@
+# Dependencies, builds and local packages
 node_modules/
+dist/
+*.tsbuildinfo
+*.tgz
+
+# Test output and temporary projects created by scripts/
+coverage/
+.nyc_output/
+.vitest/
+/test-results/
+/.docs-*/
+/.schematics-*/
+
+# Local Nhost profiles, credentials and overrides
+.local/
+.nhost/
+.env*
+*.env
+!.env.example
+!.env.*.example
+!.env.template
+*.key
+*.pem
+*.p12
+*.pfx
+/compose.override.yml
+/compose.override.yaml
+
+# Caches and diagnostics
+.cache/
+.npm/
+.eslintcache
+.prettiercache
+*.log
+*.pid
+*.pid.lock
+
+# Local editor and agent state
 .idea/
 .vscode/
+.claude/settings.local.json
+.claude/worktrees/
+*.swp
+*.swo
 .DS_Store
-*.log
-coverage/
-dist/
-*.tgz
-.env*
-!.env.example
-.local/
-*.tsbuildinfo
+Thumbs.db

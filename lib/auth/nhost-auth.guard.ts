@@ -11,6 +11,7 @@ import { NhostError } from '../errors/nhost.error.js';
 import { nhostRequest, setNhostContext } from '../utils/nhost-context.util.js';
 import type { Policy } from './nhost-auth.decorator.js';
 import {
+  AUTH_RULES,
   AUTH_MODE,
   AUTH_PROJECT,
   AUTH_ROLES,
@@ -42,8 +43,11 @@ export class NhostAuthGuard implements CanActivate {
     const allowed = read<string[]>(AUTH_ROLES),
       expected = read<Record<string, unknown>>(AUTH_CLAIMS),
       test = read<Policy>(AUTH_POLICY);
+    const rules = targets.flatMap(
+      (target) => (Reflect.getMetadata(AUTH_RULES, target) ?? []) as Policy[],
+    );
     if (!user) {
-      if (access !== 'optional' || allowed || expected || test)
+      if (access !== 'optional' || allowed || expected || test || rules.length)
         throw new NhostError('authentication');
     } else if (
       (allowed && !allowed.includes(user.role)) ||
@@ -55,6 +59,9 @@ export class NhostAuthGuard implements CanActivate {
     ) {
       throw new NhostError('authorization');
     }
+    if (user)
+      for (const rule of rules)
+        if (!(await rule(user, ctx))) throw new NhostError('authorization');
     setNhostContext(ctx, state);
     return true;
   }

@@ -3,14 +3,13 @@
 Each root accepts every [NhostClientOptions field](https://docs.nhost.io/reference/javascript/nhost-js/main). Use both `subdomain` and `region` for Cloud. An explicit service URL wins for that service. With neither coordinate the SDK uses its local HTTPS hostnames. A partial override leaves other services on their SDK defaults. Always supply all four URLs for isolated self-hosting.
 
 ```ts
-import { ConfigModule, ConfigService } from '@nestjs/config'
 import { NhostModule } from '@usex/nestjs-nhost'
 
 export const cloud = NhostModule.forRootAsync({
-  imports: [ConfigModule], inject: [ConfigService], name: 'cloud',
-  useFactory: (config: ConfigService) => ({
-    subdomain: config.getOrThrow<string>('nhost.subdomain'),
-    region: config.getOrThrow<string>('nhost.region'),
+  name: 'cloud',
+  useFactory: () => ({
+    subdomain: 'example',
+    region: 'eu-central-1',
     timeoutMs: 4000,
   }),
 })

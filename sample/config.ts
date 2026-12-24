@@ -1,40 +1,37 @@
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { NhostModule, type ProjectOptions } from '@usex/nestjs-nhost';
 import { tracedFetch } from '@usex/nestjs-nhost/telemetry';
 import { nhostMetrics } from '@usex/nestjs-nhost/metrics';
 import { Registry } from 'prom-client';
 
+function required(name: string) {
+  const value = process.env[name];
+  if (!value) throw Error('Missing ' + name);
+  return value;
+}
+
 /** Start one metrics registry per app, even in the same process. */
 export function projects() {
   const registry = new Registry();
   const observe = nhostMetrics(registry);
-  const imports = [ConfigModule.forRoot({ ignoreEnvFile: true })];
+
   const main = NhostModule.forRootAsync({
-    imports,
-    inject: [ConfigService],
     admin: true,
-    useFactory: (config: ConfigService) => {
+    useFactory: () => {
       const port = (name: string, defaultPort: number) =>
-        'http://127.0.0.1:' + config.get(name, defaultPort);
+        'http://127.0.0.1:' + (process.env[name] ?? defaultPort);
       const options: ProjectOptions = {
-        authUrl: config.get('AUTH_URL', port('AUTH_PORT', 14009) + '/v1'),
-        graphqlUrl: config.get(
-          'GRAPHQL_URL',
-          port('GRAPH_PORT', 18089) + '/v1/graphql',
-        ),
-        functionsUrl: config.get(
-          'FUNCTIONS_URL',
-          port('FUNCTIONS_PORT', 13009),
-        ),
-        storageUrl: config.get(
-          'STORAGE_URL',
-          port('STORAGE_PORT', 15009) + '/v1',
-        ),
+        authUrl: process.env.AUTH_URL ?? port('AUTH_PORT', 14009) + '/v1',
+        graphqlUrl:
+          process.env.GRAPHQL_URL ?? port('GRAPH_PORT', 18089) + '/v1/graphql',
+        functionsUrl:
+          process.env.FUNCTIONS_URL ?? port('FUNCTIONS_PORT', 13009),
+        storageUrl:
+          process.env.STORAGE_URL ?? port('STORAGE_PORT', 15009) + '/v1',
         jwt: {
-          key: Buffer.from(config.getOrThrow<string>('LOCAL_JWT')),
+          key: Buffer.from(required('LOCAL_JWT')),
           algorithms: ['HS256'],
         },
-        admin: { adminSecret: config.getOrThrow<string>('LOCAL_ADMIN') },
+        admin: { adminSecret: required('LOCAL_ADMIN') },
         configure: [
           ({ graphql }) => graphql.pushChainFunction(tracedFetch('graphql')),
         ],
@@ -43,16 +40,16 @@ export function projects() {
         observe,
         correlationId: () => crypto.randomUUID(),
       };
-      const secondary = config.get<string>('SECOND_SUBDOMAIN');
+      const secondary = process.env.SECOND_SUBDOMAIN;
       const projects: Record<string, ProjectOptions> = { main: options };
       if (secondary)
         projects.secondary = {
           subdomain: secondary,
-          region: config.getOrThrow('SECOND_REGION'),
+          region: required('SECOND_REGION'),
           jwt: {
-            key: new URL(config.getOrThrow<string>('SECOND_JWKS')),
+            key: new URL(required('SECOND_JWKS')),
             algorithms: ['RS256'],
-            issuer: config.getOrThrow('SECOND_ISSUER'),
+            issuer: required('SECOND_ISSUER'),
           },
         };
       return {

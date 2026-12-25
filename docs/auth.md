@@ -56,7 +56,7 @@ Send the cookie as Set-Cookie. Read it with `cookie: '__Host-access'`. Pass null
 
 The default header is Authorization with Bearer syntax. `header` changes its name. Headers take precedence over cookies. `extractToken` replaces both. A different stored access token causes rejection. Bearer-only clients have a verified identity and a null SDK session. `@NhostUser()` exposes the verified Identity, `@NhostClaims()` the signed payload, `@NhostRole()` the active role, `@NhostTenant()` the project, and `@NhostContext()` the full scope. `@NhostSession()` and `@NhostAccessToken()` contain sensitive values and must stay server-side.
 
-No implicit refresh occurs. Rotation uses a fresh SDK client and deduplicates overlapping calls for the same project and refresh token in one connection. For multiple processes lock the session row, reload, rotate once, persist the replacement and release the lock. Never retry a consumed refresh token. Use a fresh request after rotation or sign-out. The identity checked by the guard stays bound to the original invocation. Invalidate persisted state on sign-out and expire the cookie.
+No implicit refresh occurs by default. See [opaque sessions](server-sessions.md) for opt-in coordinated rotation. Rotation uses a fresh SDK client and deduplicates overlapping calls for the same project and refresh token in one connection. For multiple processes lock the session row, reload, rotate once, persist the replacement and release the lock. Never retry a consumed refresh token. Use a fresh request after rotation or sign-out. The identity checked by the guard stays bound to the original invocation. Invalidate persisted state on sign-out and expire the cookie.
 
 ## Official Auth surface
 

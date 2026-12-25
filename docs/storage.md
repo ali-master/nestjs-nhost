@@ -1,6 +1,6 @@
 # Storage
 
-The SDK uses multipart fields `file[]`, `metadata[]` and `bucket-id`. The [Express and Fastify adapters](../sample/uploads.ts) apply count and byte limits before forwarding. `uploadFile` accepts Uint8Array including Buffer, Blob, File and binary Node Readable. Default ceiling is 8 MiB per file. Truncation reported by Fastify is rejected. Streams are buffered. Budget for source chunks plus the resulting File and SDK multipart buffers. Limit concurrent uploads and validate content independently of MIME headers.
+The SDK uses multipart fields `file[]`, `metadata[]` and `bucket-id`. The [Express and Fastify adapters](../sample/uploads.ts) apply count and byte limits before forwarding. `uploadFile` accepts Uint8Array including Buffer, Blob, File and binary Node Readable. Default ceiling is 8 MiB per file. Truncation reported by Fastify is rejected. This helper buffers streams. See [streaming upload and download](production-tools.md) for larger objects. Budget for source chunks plus the resulting File and SDK multipart buffers. Limit concurrent uploads and validate content independently of MIME headers.
 
 ```ts
 import type { NhostRequest } from '@usex/nestjs-nhost'

@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import { NhostConnection } from '../lib/index.js';
+import { Readable } from 'node:stream';
+import { uploadStream, downloadStream } from '../lib/storage/index.js';
 import { memory } from './fixtures/session-store.js';
 import { randomUUID } from 'node:crypto';
 import { uploadFile } from '../lib/utils/nhost-upload.util.js';
@@ -56,6 +58,23 @@ it.runIf(env.NHOST_LOCAL === '1')(
     expect((await b.client.graphql.request(query)).body.data).toEqual({
       documents_by_pk: null,
     });
+    const streamed = await uploadStream(
+      a,
+      Readable.from([Buffer.from(title)]),
+      {
+        bucket: 'default',
+        type: 'text/plain',
+        maxBytes: 1024,
+        name: 'stream.txt',
+      },
+    );
+    const streamedId = streamed.processedFiles![0]!.id;
+    try {
+      expect(await (await downloadStream(a, streamedId)).text()).toBe(title);
+      await expect(downloadStream(b, streamedId)).rejects.toThrow();
+    } finally {
+      await connection.admin().storage.deleteFile(streamedId);
+    }
     const file = await uploadFile(
       Buffer.from(title),
       'test.txt',

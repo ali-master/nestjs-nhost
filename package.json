@@ -98,6 +98,10 @@
       "types": "./dist/cache/index.d.ts",
       "default": "./dist/cache/index.js"
     },
+    "./codegen": {
+      "types": "./dist/codegen/index.d.ts",
+      "default": "./dist/codegen/index.js"
+    },
     "./operations": {
       "types": "./dist/operations/index.d.ts",
       "default": "./dist/operations/index.js"

@@ -1,6 +1,7 @@
 import {
   createNhostClient,
   createServerClient,
+  type StoredSession,
   type NhostClient,
 } from '@nhost/nhost-js';
 import { MemoryStorage } from '@nhost/nhost-js/session';
@@ -29,11 +30,20 @@ export class NhostProjectClient {
       });
   }
   /** Bind verified credentials to a fresh server client with no implicit refresh. */
-  async scope(request: RequestLike, tenant: string): Promise<NhostRequest> {
+  async scope(
+    request: RequestLike,
+    tenant: string,
+    session?: StoredSession,
+  ): Promise<NhostRequest> {
     const o = this.options;
     const storage = o.requestStorage?.(request) ?? new MemoryStorage();
+    const supplied = credential(request, o);
+    if (session) {
+      if (supplied || o.requestStorage) throw new NhostError('session');
+      storage.set(session);
+    }
     const existing = storage.get();
-    const token = credential(request, o) ?? existing?.accessToken;
+    const token = supplied ?? existing?.accessToken;
     const requested = header(request, 'x-hasura-role');
     if (existing && existing.accessToken !== token)
       throw new NhostError('session');
@@ -44,6 +54,8 @@ export class NhostProjectClient {
         'Configure jwt before accepting access tokens',
       );
     const user = token ? await this.verify?.(token, requested) : undefined;
+    if (session && session.user?.id !== user?.id)
+      throw new NhostError('session');
     if (!user && requested !== undefined) throw new NhostError('authorization');
     const client = createServerClient({
       ...createClientOptions(o, {

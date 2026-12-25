@@ -14,6 +14,10 @@ export interface NhostOptions extends ProjectOptions {
   name?: string;
   /** Export providers globally within this Nest application. */
   global?: boolean;
+  /** Opt-in opaque handle resolver. Do not mix it with bearer authentication. */
+  session?: import('../session/nhost-session.service.js').SessionOptions & {
+    resolve: (request: RequestLike) => string | undefined;
+  };
   /** Resolve an allowlisted project from application configuration. */
   tenants?: {
     /** Select a key only. Never return a URL. */

@@ -4,6 +4,7 @@ import {
   type StoredSession,
   type NhostClient,
 } from '@nhost/nhost-js';
+import { NhostSessionService } from '../session/nhost-session.service.js';
 import { MemoryStorage } from '@nhost/nhost-js/session';
 
 import type { NhostOptions } from '../interfaces/nhost-module-options.interface.js';
@@ -74,13 +75,33 @@ export class NhostConnection {
       );
     return client;
   }
+  /** Session storage is strictly scoped to the registered connection and tenant. */
+  sessions(tenant?: string) {
+    this.#project(tenant);
+    if (!this.#options.session || (this.#options.tenants && !tenant))
+      throw new NhostError('configuration');
+    return new NhostSessionService(
+      JSON.stringify([this.name, tenant]),
+      this.#options.session,
+      (token) => this.rotate(token, tenant),
+    );
+  }
   /** Reuse one verified scope across guards and providers for a single request object. */
   request(request: RequestLike): Promise<NhostRequest> {
     let pending = this.#requests.get(request);
     if (!pending) {
       const tenant = this.#options.tenants?.resolve(request);
       if (this.#options.tenants && !tenant) throw new NhostError('tenant');
-      pending = this.#project(tenant).scope(request, tenant ?? this.name);
+      const project = this.#project(tenant);
+      const handle = this.#options.session?.resolve(request);
+      pending =
+        handle === undefined
+          ? project.scope(request, tenant ?? this.name)
+          : this.sessions(tenant)
+              .read(handle)
+              .then((session) =>
+                project.scope(request, tenant ?? this.name, session),
+              );
       this.#requests.set(request, pending);
     }
     return pending;

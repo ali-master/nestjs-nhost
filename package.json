@@ -36,7 +36,8 @@
     "CHANGELOG.md",
     "SECURITY.md",
     "CONTRIBUTING.md",
-    "CODE_OF_CONDUCT.md"
+    "CODE_OF_CONDUCT.md",
+    "docs/schema.sql"
   ],
   "sideEffects": false,
   "main": "./dist/index.js",

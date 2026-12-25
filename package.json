@@ -109,6 +109,10 @@
     "./operations": {
       "types": "./dist/operations/index.d.ts",
       "default": "./dist/operations/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/index.d.ts",
+      "default": "./dist/cli/index.js"
     }
   },
   "scripts": {
@@ -218,5 +222,8 @@
   },
   "overrides": {
     "@graphql-tools/utils": "12.1.0"
+  },
+  "bin": {
+    "nestjs-nhost": "dist/cli/main.js"
   }
 }

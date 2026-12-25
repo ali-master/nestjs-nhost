@@ -94,6 +94,10 @@
       "types": "./dist/outbox/index.d.ts",
       "default": "./dist/outbox/index.js"
     },
+    "./cache": {
+      "types": "./dist/cache/index.d.ts",
+      "default": "./dist/cache/index.js"
+    },
     "./operations": {
       "types": "./dist/operations/index.d.ts",
       "default": "./dist/operations/index.js"

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.2.0](https://github.com/ali-master/nestjs-nhost/releases/tag/v0.2.0) — 2026-12-25
 
 - Added opt-in server session stores, PKCE helpers and composable access rules.
 - Added discovered event handlers, versioned delivery claims and replayable PostgreSQL outbox jobs.

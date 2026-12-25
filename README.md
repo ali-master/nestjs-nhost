@@ -13,7 +13,7 @@ Use the official Nhost JavaScript SDK in NestJS. Verify an access token once, th
 
 [Quick start](#quick-start) · [Choose a client](#choose-a-client) · [Run the sample](#run-the-sample) · [Guides](#guides) · [API reference](docs/api.md)
 
-This is an independent community integration. The quick start works with [v0.1.0](https://github.com/ali-master/nestjs-nhost/releases/tag/v0.1.0). Features under [Unreleased](#unreleased) require a build from source.
+This is an independent community integration. See [what’s new in 0.2.0](#new-in-020) or read the [release notes](https://github.com/ali-master/nestjs-nhost/releases/tag/v0.2.0).
 
 ## Installation
 
@@ -170,9 +170,9 @@ In another terminal, run `curl -i http://127.0.0.1:3000/ready` to check the four
 | Mock the SDK or debug a failed request | [Testing and troubleshooting](docs/testing.md) |
 | Check support for a platform feature | [Platform boundaries](docs/platform.md) · [Coverage](docs/coverage.md) · [API and migration](docs/api.md) |
 
-## Unreleased
+## New in 0.2.0
 
-These additions are available in the source checkout. Run `npm ci && npm pack` there and install the resulting `.tgz` in your application to try them before the next release.
+Upgrading from 0.1.0? Run `npm install @usex/nestjs-nhost@^0.2.0` and import the features you need. The [entry point reference](docs/api.md#entry-points) lists optional peers for each import.
 
 | Capability | Working examples |
 | --- | --- |

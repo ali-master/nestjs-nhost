@@ -20,7 +20,7 @@ Scope follows the [JavaScript SDK](https://docs.nhost.io/reference/javascript/nh
 
 Use named injection like [TypeORM](https://github.com/nestjs/typeorm) and [Bull](https://github.com/nestjs/bull), async providers like [Config](https://github.com/nestjs/config) and [Cache](https://github.com/nestjs/cache-manager), and isolate [Terminus](https://github.com/nestjs/terminus) and [GraphQL](https://github.com/nestjs/graphql) adapters. [MCP](https://github.com/nestjs/mcp), [Temporal](https://github.com/ali-master/nestjs-temporal) and the original workflow integration motivate explicit decorators and lifecycle ownership. Nhost has no worker to register. [Refine's Nhost adapter](https://www.npmjs.com/package/@refinedev/nhost) addresses frontend data access. A browser session singleton cannot isolate Nest requests. Use the unmodified SDK type, server storage per request and a separate explicit privileged provider. No process-wide registry or environment lookup.
 
-## Unreleased additions
+## Additions in 0.2.0
 
 | Surface | Local verification | Application responsibility |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 {
   "name": "@usex/nestjs-nhost",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Request-isolated Nhost clients, verified guards and service integrations for NestJS",
   "author": "Ali Torki",
   "license": "MIT",

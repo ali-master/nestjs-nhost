@@ -19,3 +19,14 @@ Scope follows the [JavaScript SDK](https://docs.nhost.io/reference/javascript/nh
 ## Design decisions
 
 Use named injection like [TypeORM](https://github.com/nestjs/typeorm) and [Bull](https://github.com/nestjs/bull), async providers like [Config](https://github.com/nestjs/config) and [Cache](https://github.com/nestjs/cache-manager), and isolate [Terminus](https://github.com/nestjs/terminus) and [GraphQL](https://github.com/nestjs/graphql) adapters. [MCP](https://github.com/nestjs/mcp), [Temporal](https://github.com/ali-master/nestjs-temporal) and the original workflow integration motivate explicit decorators and lifecycle ownership. Nhost has no worker to register. [Refine's Nhost adapter](https://www.npmjs.com/package/@refinedev/nhost) addresses frontend data access. A browser session singleton cannot isolate Nest requests. Use the unmodified SDK type, server storage per request and a separate explicit privileged provider. No process-wide registry or environment lookup.
+
+## Unreleased additions
+
+| Surface | Local verification | Application responsibility |
+| --- | --- | --- |
+| Opaque session handles and MFA rules | Parallel rotations and revocation tests, PostgreSQL and Redis conditional writes | Browser cookies, browser sign-in, session lifetime and upstream policy |
+| Event registry and outbox | Nest discovery, deduplication, SQL leases, retry and replay | Webhook provisioning, worker schedule, durable downstream idempotency |
+| Typed documents, Actions and metadata | Compiler and packed consumer, mock transport and metadata command tests | Role-specific schema, deployed metadata and runtime parsers |
+| Streaming Storage | Local file creation, owner download and cross-user denial | Quarantine, antivirus, transformations, quota reconciliation |
+| Diagnostics, audit and fetch policy | CLI and local simulation | Collector availability, budget tuning, operator access |
+| Cloud | No project credentials supplied | Run the opt-in Cloud check against a dedicated project before release |

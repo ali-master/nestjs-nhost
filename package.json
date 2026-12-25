@@ -89,6 +89,10 @@
       "types": "./dist/authorization/index.d.ts",
       "default": "./dist/authorization/index.js"
     },
+    "./outbox": {
+      "types": "./dist/outbox/index.d.ts",
+      "default": "./dist/outbox/index.js"
+    },
     "./operations": {
       "types": "./dist/operations/index.d.ts",
       "default": "./dist/operations/index.js"

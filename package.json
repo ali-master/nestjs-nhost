@@ -81,6 +81,10 @@
     },
     "./package.json": "./package.json",
     "./schematics/collection.json": "./schematics/collection.json",
+    "./session": {
+      "types": "./dist/session/index.d.ts",
+      "default": "./dist/session/index.js"
+    },
     "./authorization": {
       "types": "./dist/authorization/index.d.ts",
       "default": "./dist/authorization/index.js"

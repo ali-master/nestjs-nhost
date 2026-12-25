@@ -108,6 +108,7 @@
     "typecheck": "npm run build && tsc --noEmit",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
+    "test:stores": "NHOST_STORES=1 vitest run tests/stores.spec.ts",
     "test:local": "NHOST_LOCAL=1 node --env-file=.local/test.env node_modules/vitest/vitest.mjs run tests/live.spec.ts",
     "test:cloud": "NHOST_CLOUD=1 vitest run tests/live.spec.ts",
     "test:pack": "npm run build && node scripts/pack.mjs",

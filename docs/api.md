@@ -1,6 +1,6 @@
 # Public API and migration
 
-Use the root entry point for Nest DI. Service decorators retain the official types. The [quick start](../README.md#quick-start) demonstrates the constructor form. Every injection decorator and token helper takes an optional connection name.
+Use the root entry point for Nest DI. Service decorators retain the official types. See [Choose a client](../README.md#choose-a-client) for constructor injection. Every injection decorator and token helper takes an optional connection name.
 
 | Decorator | Provider key | Value |
 | --- | --- | --- |
@@ -36,14 +36,24 @@ export class Backend {
 | Subpath | Additional peers | Purpose |
 | --- | --- | --- |
 | /auth | None | [Guard, policies, cookie and parameter decorators](auth.md) |
-| /storage | None | [Bounded upload conversion](storage.md) |
-| /events | None | [NHOST_WEBHOOK provider, WebhookOptions and guard](events.md) |
-| /graphql | graphql-ws 6, graphql 16 | [Subscriptions and safe errors](graphql.md) |
+| /session | None | [Session rotation, device revocation, OAuth and PAT exchange](server-sessions.md) |
+| /authorization | None | [MFA, policy composition and ownership](server-sessions.md#access-policies) |
+| /storage | None | [Bounded upload conversion](storage.md), [streaming and file checks](production-tools.md) |
+| /outbox | None | [Durable jobs, PostgreSQL claims, retry and replay](delivery.md) |
+| /codegen | graphql 16 | [Operation and Action generation, cost limits and schema drift](graphql-tools.md) |
+| /cache | None | [Per-request batching and identity-scoped keys](graphql-tools.md) |
+| /resilience | None | [Fetch retry, circuit breaker, timeout and bulkhead](production-tools.md#bound-upstream-work) |
+| /operations | None | [Audit callbacks, inspection and health report](production-tools.md) |
+| /cli | graphql 16 for schema commands | [Programmatic CLI entry point](production-tools.md#cli-and-diagnostics) |
+| /events | None | [Webhook authentication](events.md), [handler discovery](delivery.md) |
+| /graphql | graphql-ws 6, graphql 16 | [Subscriptions and safe errors](graphql.md), [typed queries and metadata](graphql-tools.md) |
 | /health | @nestjs/terminus 11 or 12 | [Readiness](operations.md) |
 | /metrics | prom-client 15 | [Metrics](operations.md) |
 | /telemetry | @opentelemetry/api 1 | [Tracing](operations.md) |
 | /testing | None | [Fixtures and testing module](testing.md) |
 | Schematics | @angular-devkit/schematics 21 or 22, @babel/parser 7 | Code generation |
+
+The database adapters accept bound client functions. Install and configure your own drivers. The library has no runtime dependency on configuration, queue, scheduling, cache, throttling or authentication plugins. Existing peer requirements apply only to the corresponding optional entry points.
 
 Functions use the SDK directly through the root. Install @nestjs/testing for TestingModule and your choice of Nest GraphQL driver or multipart parser for application-level endpoints.
 

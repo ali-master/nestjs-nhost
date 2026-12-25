@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { NhostConnection } from '../lib/index.js';
+import { memory } from './fixtures/session-store.js';
 import { randomUUID } from 'node:crypto';
 import { uploadFile } from '../lib/utils/nhost-upload.util.js';
 
@@ -76,6 +77,29 @@ it.runIf(env.NHOST_LOCAL === '1')(
     expect(
       (await a.client.functions.post('/report', { id })).body,
     ).toMatchObject({ received: true, authenticated: true });
+    const store = memory();
+    const managed = await NhostConnection.connect('session-root', {
+      ...options,
+      session: {
+        store,
+        ttlMs: 120000,
+        refreshThreshold: 86400,
+        resolve: (req) => req.headers.sid as string,
+      },
+    });
+    const sid = await managed.sessions().create(b.session);
+    const refreshed = await managed.request({ headers: { sid } });
+    expect(refreshed.user?.id).toBe(b.user?.id);
+    expect(refreshed.session?.refreshToken).toBeTruthy();
+    expect(refreshed.session!.refreshToken).not.toBe(b.session.refreshToken);
+    await managed.sessions().revoke(sid);
+    await expect(managed.request({ headers: { sid } })).rejects.toMatchObject({
+      code: 'session',
+    });
+    await refreshed.client.auth.signOut({
+      refreshToken: refreshed.session!.refreshToken,
+    });
+    await managed.onModuleDestroy();
     const rotated = await connection.rotate(a.session.refreshToken);
     expect(rotated.refreshToken !== a.session.refreshToken).toBe(true);
     await a.client.auth.signOut({ refreshToken: rotated.refreshToken });

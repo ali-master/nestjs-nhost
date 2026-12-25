@@ -53,8 +53,8 @@
       "default": "./dist/auth/index.js"
     },
     "./storage": {
-      "types": "./dist/utils/nhost-upload.util.d.ts",
-      "default": "./dist/utils/nhost-upload.util.js"
+      "types": "./dist/storage/index.d.ts",
+      "default": "./dist/storage/index.js"
     },
     "./graphql": {
       "types": "./dist/graphql/index.d.ts",

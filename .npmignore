@@ -57,3 +57,7 @@ test-results/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Local operator inputs and diagnostics
+nhost.tools.json
+nhost-report.html

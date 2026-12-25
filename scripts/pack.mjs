@@ -109,9 +109,20 @@ async function run(){
 }
 run().catch(e=>{console.error(e);process.exitCode=1})`,
     );
-    const entries = ['', '/auth', '/events', '/storage', '/testing'].map(
-      (s) => name + s,
-    );
+    const entries = [
+      '',
+      '/auth',
+      '/events',
+      '/storage',
+      '/testing',
+      '/session',
+      '/authorization',
+      '/cache',
+      '/outbox',
+      '/resilience',
+      '/operations',
+      '/cli',
+    ].map((s) => name + s);
     write(
       'check.cjs',
       `for (const path of ${JSON.stringify(entries)}) if(!Object.keys(require(path)).length) throw Error(path)`,
@@ -120,6 +131,11 @@ run().catch(e=>{console.error(e);process.exitCode=1})`,
       'check.mjs',
       `for (const path of ${JSON.stringify(entries)}) if(!Object.keys(await import(path)).length) throw Error(path)`,
     );
+    const cli = join(cwd, 'node_modules/.bin/nestjs-nhost');
+    run(cli, ['init']);
+    run(cli, ['validate']);
+    for (const kind of ['action', 'policy', 'guard', 'webhook'])
+      run(cli, ['generate', kind]);
     const flags = [
       '--strict',
       '--types',
@@ -134,6 +150,10 @@ run().catch(e=>{console.error(e);process.exitCode=1})`,
       '--moduleResolution',
       'Bundler',
       'app.ts',
+      'nhost-action.ts',
+      'nhost-policy.ts',
+      'nhost-guard.ts',
+      'nhost-webhook.ts',
     ];
     run(resolve('node_modules/.bin/tsc'), flags);
     for (const node of runtimes) {
@@ -149,6 +169,36 @@ run().catch(e=>{console.error(e);process.exitCode=1})`,
         'ESM, require and decorators',
       );
     }
+    run('npm', [
+      'install',
+      '--ignore-scripts',
+      '--no-fund',
+      '--no-audit',
+      'graphql@16',
+      'graphql-ws@6',
+    ]);
+    write(
+      'schema.graphql',
+      'type Query { book(id: ID!): Book! } type Book { title:String! } type Mutation { submit(title:String!): Book! }',
+    );
+    write('book.graphql', 'query Book($id:ID!){book(id:$id){title}}');
+    run(cli, ['codegen', 'schema.graphql', 'book.graphql', 'book.ts']);
+    rmSync(join(cwd, 'nhost-action.ts'));
+    run(cli, ['generate', 'action', 'schema.graphql', 'submit']);
+    write(
+      'query.ts',
+      `import type {NhostRequest} from '${name}'
+import {NhostQueryService} from '${name}/graphql'
+import {BookDocument} from './book.js'
+export async function read(request:NhostRequest){
+ const service=new NhostQueryService(request)
+ const response=await service.query(BookDocument,{id:"a"})
+ // @ts-expect-error a required variable must be provided
+ await service.query(BookDocument,{})
+ return response.data!.book.title satisfies string
+}`,
+    );
+    run(resolve('node_modules/.bin/tsc'), [...flags, 'query.ts', 'book.ts']);
   }
   for (const entry of Object.keys(manifest.exports))
     if (!entry.endsWith('.json')) await import(name + entry.slice(1));
